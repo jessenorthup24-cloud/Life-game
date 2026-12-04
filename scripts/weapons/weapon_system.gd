@@ -22,6 +22,8 @@ var _fire_held_prev := false
 var _kick := 0.0
 var _kick_vel := 0.0
 var _gun_local := Transform3D()
+var _pivot: Node3D
+var _grip := {}
 # melee
 var _attack_t := -1.0
 var _attack := {}
@@ -91,6 +93,7 @@ func reattach() -> void:
 	if _mount and is_instance_valid(_mount):
 		_mount.queue_free()
 	_mount = null
+	_pivot = null
 	_weapon_node = null
 	_muzzle = null
 	var d := data()
@@ -106,9 +109,11 @@ func reattach() -> void:
 	else:
 		loc = WeaponMount.melee_local()
 	_gun_local = loc
+	_grip = WeaponMount.support_grip(player.body.skeleton, d.aim_anim, current) if d.has("fore") else {}
 	# pivot carries the hand offset; the weapon node itself is free for recoil
 	var pivot := Node3D.new()
 	pivot.add_child(_weapon_node)
+	_pivot = pivot
 	_mount = player.body.attach("RightHand", pivot, loc)
 
 func drop_visual() -> void:
@@ -170,6 +175,29 @@ func _physics_process(delta: float) -> void:
 	_kick += _kick_vel * delta
 	if _weapon_node and is_gun():
 		_weapon_node.transform = Transform3D(Basis(Vector3(0, 0, 1), _kick * 2.2), Vector3(-_kick * 0.6, 0, 0))
+	_update_support_ik(delta)
+
+## Pins the left hand to the handguard of two-handed guns.
+func _update_support_ik(delta: float) -> void:
+	var pose := player.body.pose
+	var d := data()
+	var want := 0.0
+	if d.has("fore") and _weapon_node and _reloading <= 0.0 and not player.body.is_action_playing("full"):
+		want = 1.0
+		var sc: float = d.get("scale", 1.0)
+		pose.ik_fore = (d.fore - d.grip) * sc
+		pose.ik_hand_to_weapon = _gun_local * _weapon_node.transform
+		if not _grip.is_empty():
+			pose.ik_basis_w = _grip.basis_w
+			pose.ik_palm_n = _grip.palm_n
+	pose.ik_weight = move_toward(pose.ik_weight, want, delta * 6.0)
+
+## Un-kicked weapon frame (global) and muzzle point, for aim correction.
+func aim_frame() -> Array:
+	if _pivot == null or not is_instance_valid(_pivot) or not is_gun():
+		return []
+	var t := _pivot.global_transform
+	return [t, t * WeaponData.muzzle_local(current)]
 
 # ------------------------------------------------------------------ guns
 func _gun_update(_delta: float) -> void:

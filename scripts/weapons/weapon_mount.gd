@@ -55,3 +55,22 @@ static func melee_local() -> Transform3D:
 	# handle (+Y) runs through the fist along the hand's X axis
 	var b := Basis(Vector3(0, -1, 0), Vector3(1, 0, 0), Vector3(0, 0, 1))
 	return Transform3D(b, PALM)
+
+## Support-hand grip taken from the stance's aim pose: the hand's orientation
+## relative to the gun as the animator posed it, plus the palm normal (the
+## direction from the palm toward the barrel). At runtime the IK keeps that
+## orientation and slides the palm onto the handguard.
+static func support_grip(sk: Skeleton3D, aim_anim: String, weapon_id: String) -> Dictionary:
+	var w: Dictionary = WeaponData.W[weapon_id]
+	var a := AnimDB.get_anim(aim_anim)
+	var wx := bone_pose_model(sk, a, "RightHand", 0.0) * gun_local(sk, aim_anim, weapon_id)
+	var hl := bone_pose_model(sk, a, "LeftHand", 0.0)
+	var basis_w := (wx.basis.orthonormalized().inverse() * hl.basis.orthonormalized()).orthonormalized()
+	var sc: float = w.get("scale", 1.0)
+	var fore: Vector3 = wx * ((w.fore - w.grip) * sc)
+	var axis := wx.basis.x.normalized()
+	var palm := hl * Vector3(0, 0.075, 0)
+	var q := fore + axis * (palm - fore).dot(axis)
+	var n_model := (q - palm).normalized()
+	var n_hand := (hl.basis.orthonormalized().inverse() * n_model).normalized()
+	return {"basis_w": basis_w, "palm_n": n_hand}

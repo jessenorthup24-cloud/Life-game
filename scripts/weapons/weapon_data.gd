@@ -22,7 +22,7 @@ const W := {
 	},
 	"rifle": {
 		"kind": "gun", "stance": "rifle", "label": "Assault Rifle", "scale": 0.5, "mesh": "rifle_001",
-		"aim_anim": "rifle_8_way/idle_aiming", "grip": Vector3(0.05, 0.03, 0.0), "fore": Vector3(0.66, 0.06, 0.0), "muzzle": Vector3(1.18, 0.11, 0.0),
+		"aim_anim": "rifle_8_way/idle_aiming", "grip": Vector3(0.05, 0.03, 0.0), "fore": Vector3(0.74, 0.06, 0.0), "muzzle": Vector3(1.18, 0.11, 0.0),
 		"damage": 30, "rpm": 640, "auto": true, "mag": 30, "reload": 2.2, "spread": 0.9, "pellets": 1,
 		"recoil": 1.5, "kick": 0.05, "force": 6.0, "range": 200.0, "zoom": 1.35,
 		"sound": {"pitch": 1.25, "body": 0.55, "length": 0.32},

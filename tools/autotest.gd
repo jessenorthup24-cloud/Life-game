@@ -29,6 +29,38 @@ func _process(d):
 			if t > 4.5 and t < 4.6: GameInput.jump_pressed = true
 			if t > 4.8: shot("jump")
 			if t > 6.0: quit_now()
+		"hands":
+			var seq = ["rifle", "shotgun", "sniper"]
+			var i = int(t / 2.0)
+			Engine.max_fps = 0
+			if i >= seq.size(): quit_now(); return
+			if not shots.has("ws%d" % i):
+				shots["ws%d" % i] = true
+				GameInput.weapon_select = seq[i]
+			GameInput.aim = true
+			if not shots.has("tp"):
+				shots["tp"] = true
+				p.global_position = Vector3(30, 0, -2)
+			p.rig.yaw = -PI / 2
+			p.rig.pitch = -0.02
+			GameInput.fire = fmod(t, 2.0) > 1.1 and fmod(t, 2.0) < 1.4 and (not GameInput.fire)
+			if fmod(t, 2.0) > 1.55:
+				if not has_node("SideCam"):
+					var c = Camera3D.new(); c.name = "SideCam"; add_child(c)
+				var c2: Camera3D = get_node("SideCam")
+				var hand = p.body.bone_global("LeftHand").origin
+				c2.fov = 35
+				c2.look_at_from_position(hand + p.global_transform.basis * Vector3(-1.1, 0.25, -0.4), hand + Vector3(0, 0.0, 0))
+				c2.current = true
+				if fmod(t, 2.0) > 1.85: shot("hand_%s" % seq[i])
+			if fmod(t, 2.0) > 0.9 and fmod(t, 2.0) < 1.1:
+				var fr = p.weapons.aim_frame()
+				if not fr.is_empty():
+					var want = (p.aim_point - fr[1]).normalized()
+					print("ALIGN ", seq[i], " err_deg=", rad_to_deg(fr[0].basis.x.normalized().angle_to(want)), " yaw_off=", rad_to_deg(p._aim_yaw_off), " pitch_off=", rad_to_deg(p._aim_pitch_off))
+			elif fmod(t, 2.0) > 1.0:
+				p.rig.cam.current = true
+				if fmod(t, 2.0) > 1.35: shot("back_%s" % seq[i])
 		"gun":
 			if t > 0.5 and t < 0.6: GameInput.weapon_select = "rifle"
 			GameInput.aim = t > 1.0

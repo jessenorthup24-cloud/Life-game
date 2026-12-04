@@ -44,6 +44,9 @@ var _crouching := false
 var _step_t := 0.0
 var _regen_wait := 0.0
 var _was_moving_fast := 0.0
+var _aim_yaw_off := 0.0
+var _aim_pitch_off := 0.0
+var aim_point := Vector3.ZERO
 
 func _ready() -> void:
 	collision_layer = 2
@@ -276,11 +279,6 @@ func _update_animation(delta: float, combat: bool) -> void:
 	p.hips_drop = _drop
 	var aim_w := 1.0 if (combat and weapons.is_gun()) else 0.0
 	p.aim_weight = lerpf(p.aim_weight, aim_w, 1.0 - exp(-delta * 10.0))
-	# bend the spine toward the point under the crosshair (not the camera angle)
-	var aim_point := rig.cam.global_position + rig.forward() * 30.0
-	var chest := global_position + Vector3(0, 1.4, 0)
-	var to_aim := aim_point - chest
-	p.aim_pitch = atan2(to_aim.y, Vector2(to_aim.x, to_aim.z).length())
 	p.recoil = lerpf(p.recoil, 0.0, 1.0 - exp(-delta * 14.0))
 	p.flinch = p.flinch.lerp(Vector3.ZERO, 1.0 - exp(-delta * 8.0))
 	# camera state
@@ -296,6 +294,48 @@ func _update_animation(delta: float, combat: bool) -> void:
 			and not body.is_action_playing("full"):
 		body.play_action("action_adventure/run_to_stop", "full", 0.05, 0.85, 1.15, 0.12, 0.3)
 		_was_moving_fast = 0.0
+
+## Finds what the crosshair is on, then turns the body and bends the spine
+## until the barrel itself points there (shoulder camera parallax otherwise
+## makes shots and tracers leave the gun at an angle).
+func _process(delta: float) -> void:
+	if dead:
+		return
+	_update_aim_correction(delta, is_combat() and weapons.is_gun())
+	# yaw correction turns the visual body directly (no lag through the
+	# capsule's turn smoothing, so the loop can't wobble)
+	body.rotation.y = _aim_yaw_off
+	if body.pose:
+		var chest := global_position + Vector3(0, 1.4, 0)
+		var to_aim := aim_point - chest
+		body.pose.aim_pitch = atan2(to_aim.y, Vector2(to_aim.x, to_aim.z).length()) + _aim_pitch_off
+
+func _update_aim_correction(delta: float, combat: bool) -> void:
+	var cam := rig.cam
+	var from := cam.global_position + rig.forward() * (rig.arm.get_hit_length() + 0.4)
+	var q := PhysicsRayQueryParameters3D.create(from, from + rig.forward() * 150.0, 1 | 4 | 8 | 16)
+	q.exclude = [get_rid()]
+	var hit := get_world_3d().direct_space_state.intersect_ray(q)
+	var target: Vector3 = hit.position if not hit.is_empty() else from + rig.forward() * 150.0
+	# don't converge on things right in front of the muzzle
+	if target.distance_to(global_position) < 2.5:
+		target = from + rig.forward() * 25.0
+	aim_point = target
+	var frame := weapons.aim_frame()
+	if combat and not frame.is_empty() and not weapons.attacking():
+		var t: Transform3D = frame[0]
+		var muzzle: Vector3 = frame[1]
+		var barrel := t.basis.x.normalized()
+		var want := (target - muzzle).normalized()
+		var yaw_err := wrapf(atan2(-want.x, -want.z) - atan2(-barrel.x, -barrel.z), -PI, PI)
+		var pitch_err := asin(clampf(want.y, -1, 1)) - asin(clampf(barrel.y, -1, 1))
+		var k := minf(1.0 - exp(-delta * 12.0), 0.5)
+		_aim_yaw_off = clampf(_aim_yaw_off + yaw_err * k, -0.9, 0.9)
+		_aim_pitch_off = clampf(_aim_pitch_off + pitch_err * k, -0.7, 0.7)
+	else:
+		var k2 := 1.0 - exp(-delta * 4.0)
+		_aim_yaw_off = lerpf(_aim_yaw_off, 0.0, k2)
+		_aim_pitch_off = lerpf(_aim_pitch_off, 0.0, k2)
 
 func _footsteps(delta: float, speed: float) -> void:
 	if not is_on_floor() or speed < 0.5:
