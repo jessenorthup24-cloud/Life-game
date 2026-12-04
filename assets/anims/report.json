@@ -1,0 +1,922 @@
+{
+	"action_adventure/cover_to_stand": [
+		1.5,
+		0,
+		0.0
+	],
+	"action_adventure/cover_to_stand_2": [
+		1.4,
+		0,
+		0.0
+	],
+	"action_adventure/crouched_sneaking_left": [
+		1.27,
+		1,
+		0.98
+	],
+	"action_adventure/crouched_sneaking_right": [
+		1.1,
+		1,
+		1.04
+	],
+	"action_adventure/falling_idle": [
+		0.7,
+		1,
+		0.0
+	],
+	"action_adventure/falling_to_roll": [
+		1.8,
+		0,
+		0.0
+	],
+	"action_adventure/hard_landing": [
+		2.0,
+		0,
+		0.0
+	],
+	"action_adventure/idle": [
+		4.0,
+		1,
+		0.0
+	],
+	"action_adventure/idle_2": [
+		10.0,
+		1,
+		0.0
+	],
+	"action_adventure/idle_3": [
+		3.27,
+		1,
+		0.0
+	],
+	"action_adventure/idle_4": [
+		2.57,
+		1,
+		0.0
+	],
+	"action_adventure/idle_5": [
+		2.27,
+		1,
+		0.0
+	],
+	"action_adventure/jumping_up": [
+		0.23,
+		0,
+		0.0
+	],
+	"action_adventure/left_cover_sneak": [
+		1.13,
+		1,
+		1.09
+	],
+	"action_adventure/left_turn": [
+		1.03,
+		0,
+		0.0
+	],
+	"action_adventure/right_cover_sneak": [
+		1.13,
+		1,
+		1.09
+	],
+	"action_adventure/right_turn": [
+		1.03,
+		0,
+		0.0
+	],
+	"action_adventure/run_to_stop": [
+		0.9,
+		0,
+		0.0
+	],
+	"action_adventure/running": [
+		0.7,
+		1,
+		4.39
+	],
+	"action_adventure/stand_to_cover": [
+		1.13,
+		0,
+		0.0
+	],
+	"action_adventure/stand_to_cover_2": [
+		1.27,
+		0,
+		0.0
+	],
+	"action_adventure/walking": [
+		1.03,
+		1,
+		1.65
+	],
+	"locomotion/idle": [
+		8.33,
+		1,
+		0.0
+	],
+	"locomotion/jump": [
+		2.17,
+		0,
+		0.0
+	],
+	"locomotion/left_strafe": [
+		0.67,
+		1,
+		4.17
+	],
+	"locomotion/left_strafe_walking": [
+		1.03,
+		1,
+		1.6
+	],
+	"locomotion/left_turn": [
+		1.63,
+		0,
+		0.0
+	],
+	"locomotion/left_turn_90": [
+		0.93,
+		0,
+		0.0
+	],
+	"locomotion/right_strafe": [
+		0.67,
+		1,
+		3.98
+	],
+	"locomotion/right_strafe_walking": [
+		1.03,
+		1,
+		1.6
+	],
+	"locomotion/right_turn": [
+		1.63,
+		0,
+		0.0
+	],
+	"locomotion/right_turn_90": [
+		0.93,
+		0,
+		0.0
+	],
+	"locomotion/running": [
+		0.7,
+		1,
+		4.04
+	],
+	"locomotion/walking": [
+		1.03,
+		1,
+		1.54
+	],
+	"male_injured/injured_backwards_turn_left": [
+		0.73,
+		0,
+		0.0
+	],
+	"male_injured/injured_backwards_turn_right": [
+		0.7,
+		0,
+		0.0
+	],
+	"male_injured/injured_hurting_idle": [
+		6.03,
+		1,
+		0.0
+	],
+	"male_injured/injured_idle": [
+		9.33,
+		1,
+		0.0
+	],
+	"male_injured/injured_run": [
+		0.63,
+		1,
+		2.28
+	],
+	"male_injured/injured_run_backwards": [
+		0.6,
+		1,
+		1.64
+	],
+	"male_injured/injured_run_backwards_left_turn": [
+		0.5,
+		0,
+		0.0
+	],
+	"male_injured/injured_run_backwards_right_turn": [
+		0.53,
+		0,
+		0.0
+	],
+	"male_injured/injured_run_jump": [
+		0.73,
+		0,
+		0.0
+	],
+	"male_injured/injured_run_left_turn": [
+		0.6,
+		0,
+		0.0
+	],
+	"male_injured/injured_run_right_turn": [
+		0.63,
+		0,
+		0.0
+	],
+	"male_injured/injured_standing_jump": [
+		1.9,
+		0,
+		0.0
+	],
+	"male_injured/injured_stumble_idle": [
+		5.07,
+		1,
+		0.0
+	],
+	"male_injured/injured_turn_left": [
+		0.9,
+		0,
+		0.0
+	],
+	"male_injured/injured_turn_right": [
+		0.7,
+		0,
+		0.0
+	],
+	"male_injured/injured_walk": [
+		1.63,
+		1,
+		1.18
+	],
+	"male_injured/injured_walk_backwards": [
+		1.67,
+		1,
+		0.81
+	],
+	"male_injured/injured_walk_left_turn": [
+		2.0,
+		0,
+		0.0
+	],
+	"male_injured/injured_walk_right_turn": [
+		1.83,
+		0,
+		0.0
+	],
+	"male_injured/injured_wave_idle": [
+		5.07,
+		1,
+		0.0
+	],
+	"misc/death": [
+		3.02,
+		0,
+		0.0
+	],
+	"misc/dying_backwards": [
+		4.58,
+		0,
+		0.0
+	],
+	"pistol/pistol_idle": [
+		1.33,
+		1,
+		0.0
+	],
+	"pistol/pistol_jump": [
+		2.0,
+		0,
+		0.0
+	],
+	"pistol/pistol_jump_2": [
+		0.8,
+		0,
+		0.0
+	],
+	"pistol/pistol_kneel_to_stand": [
+		1.37,
+		0,
+		0.0
+	],
+	"pistol/pistol_kneeling_idle": [
+		3.8,
+		1,
+		0.0
+	],
+	"pistol/pistol_run": [
+		0.5,
+		1,
+		4.6
+	],
+	"pistol/pistol_run_arc": [
+		0.6,
+		1,
+		3.28
+	],
+	"pistol/pistol_run_arc_2": [
+		0.63,
+		1,
+		3.13
+	],
+	"pistol/pistol_run_backward": [
+		0.53,
+		1,
+		3.19
+	],
+	"pistol/pistol_run_backward_arc": [
+		0.5,
+		1,
+		2.42
+	],
+	"pistol/pistol_run_backward_arc_2": [
+		0.5,
+		1,
+		2.6
+	],
+	"pistol/pistol_stand_to_kneel": [
+		1.0,
+		0,
+		0.0
+	],
+	"pistol/pistol_strafe": [
+		0.57,
+		1,
+		2.08
+	],
+	"pistol/pistol_strafe_2": [
+		0.6,
+		1,
+		2.22
+	],
+	"pistol/pistol_walk": [
+		0.8,
+		1,
+		2.47
+	],
+	"pistol/pistol_walk_arc": [
+		0.73,
+		1,
+		2.41
+	],
+	"pistol/pistol_walk_arc_2": [
+		0.77,
+		1,
+		2.46
+	],
+	"pistol/pistol_walk_backward": [
+		1.03,
+		1,
+		1.27
+	],
+	"pistol/pistol_walk_backward_arc": [
+		0.6,
+		1,
+		1.7
+	],
+	"pistol/pistol_walk_backward_arc_2": [
+		0.6,
+		1,
+		1.7
+	],
+	"pro_melee_axe/crouch_idle": [
+		1.67,
+		1,
+		0.0
+	],
+	"pro_melee_axe/crouch_to_standing_idle": [
+		0.63,
+		0,
+		0.0
+	],
+	"pro_melee_axe/standing_block_idle": [
+		1.83,
+		1,
+		0.0
+	],
+	"pro_melee_axe/standing_block_react_large": [
+		1.33,
+		0,
+		0.0
+	],
+	"pro_melee_axe/standing_disarm_over_shoulder": [
+		1.67,
+		0,
+		0.0
+	],
+	"pro_melee_axe/standing_disarm_underarm": [
+		1.7,
+		0,
+		0.0
+	],
+	"pro_melee_axe/standing_idle": [
+		1.83,
+		1,
+		0.0
+	],
+	"pro_melee_axe/standing_idle_looking_ver_1": [
+		11.27,
+		1,
+		0.0
+	],
+	"pro_melee_axe/standing_idle_looking_ver_2": [
+		7.83,
+		1,
+		0.0
+	],
+	"pro_melee_axe/standing_jump": [
+		1.9,
+		0,
+		0.0
+	],
+	"pro_melee_axe/standing_melee_attack_360_high": [
+		3.17,
+		0,
+		0.0
+	],
+	"pro_melee_axe/standing_melee_attack_360_low": [
+		2.5,
+		0,
+		0.0
+	],
+	"pro_melee_axe/standing_melee_attack_backhand": [
+		3.17,
+		0,
+		0.0
+	],
+	"pro_melee_axe/standing_melee_attack_downward": [
+		2.27,
+		0,
+		0.0
+	],
+	"pro_melee_axe/standing_melee_attack_horizontal": [
+		2.4,
+		0,
+		0.0
+	],
+	"pro_melee_axe/standing_melee_attack_kick_ver_1": [
+		1.87,
+		0,
+		0.0
+	],
+	"pro_melee_axe/standing_melee_attack_kick_ver_2": [
+		1.4,
+		0,
+		0.0
+	],
+	"pro_melee_axe/standing_melee_combo_attack_ver_1": [
+		4.67,
+		0,
+		0.0
+	],
+	"pro_melee_axe/standing_melee_combo_attack_ver_2": [
+		4.2,
+		0,
+		0.0
+	],
+	"pro_melee_axe/standing_melee_combo_attack_ver_3": [
+		2.73,
+		0,
+		0.0
+	],
+	"pro_melee_axe/standing_melee_run_jump_attack": [
+		3.67,
+		0,
+		0.0
+	],
+	"pro_melee_axe/standing_react_large_from_left": [
+		1.03,
+		0,
+		0.0
+	],
+	"pro_melee_axe/standing_react_large_from_right": [
+		1.77,
+		0,
+		0.0
+	],
+	"pro_melee_axe/standing_react_large_gut": [
+		1.6,
+		0,
+		0.0
+	],
+	"pro_melee_axe/standing_run_back": [
+		0.8,
+		1,
+		1.8
+	],
+	"pro_melee_axe/standing_run_forward": [
+		0.73,
+		1,
+		2.35
+	],
+	"pro_melee_axe/standing_taunt_battlecry": [
+		2.83,
+		0,
+		0.0
+	],
+	"pro_melee_axe/standing_taunt_chest_thump": [
+		2.83,
+		0,
+		0.0
+	],
+	"pro_melee_axe/standing_turn_left_90": [
+		1.77,
+		0,
+		0.0
+	],
+	"pro_melee_axe/standing_turn_right_90": [
+		1.63,
+		0,
+		0.0
+	],
+	"pro_melee_axe/standing_walk_back": [
+		1.37,
+		1,
+		0.88
+	],
+	"pro_melee_axe/standing_walk_forward": [
+		1.33,
+		1,
+		0.95
+	],
+	"pro_melee_axe/standing_walk_left": [
+		1.23,
+		1,
+		0.9
+	],
+	"pro_melee_axe/standing_walk_right": [
+		1.27,
+		1,
+		1.01
+	],
+	"pro_melee_axe/unarmed_equip_over_shoulder": [
+		1.67,
+		0,
+		0.0
+	],
+	"pro_melee_axe/unarmed_equip_underarm": [
+		1.23,
+		0,
+		0.0
+	],
+	"pro_melee_axe/unarmed_idle": [
+		1.9,
+		1,
+		0.0
+	],
+	"pro_melee_axe/unarmed_idle_looking_ver_1": [
+		11.27,
+		1,
+		0.0
+	],
+	"pro_melee_axe/unarmed_idle_looking_ver_2": [
+		7.83,
+		1,
+		0.0
+	],
+	"pro_melee_axe/unarmed_jump": [
+		2.33,
+		0,
+		0.0
+	],
+	"pro_melee_axe/unarmed_jump_running": [
+		1.4,
+		0,
+		0.0
+	],
+	"pro_melee_axe/unarmed_run_back": [
+		0.77,
+		1,
+		1.85
+	],
+	"pro_melee_axe/unarmed_run_forward": [
+		0.8,
+		1,
+		2.4
+	],
+	"pro_melee_axe/unarmed_turn_left_90": [
+		1.5,
+		0,
+		0.0
+	],
+	"pro_melee_axe/unarmed_turn_right_90": [
+		1.5,
+		0,
+		0.0
+	],
+	"pro_melee_axe/unarmed_walk_back": [
+		1.3,
+		1,
+		0.82
+	],
+	"pro_melee_axe/unarmed_walk_forward": [
+		1.37,
+		1,
+		0.94
+	],
+	"rifle_8_way/crouching_turn_90_left": [
+		1.27,
+		0,
+		0.0
+	],
+	"rifle_8_way/crouching_turn_90_right": [
+		1.27,
+		0,
+		0.0
+	],
+	"rifle_8_way/death_crouching_headshot_front": [
+		1.9,
+		0,
+		0.0
+	],
+	"rifle_8_way/death_from_back_headshot": [
+		3.7,
+		0,
+		0.0
+	],
+	"rifle_8_way/death_from_front_headshot": [
+		2.83,
+		0,
+		0.0
+	],
+	"rifle_8_way/death_from_right": [
+		3.3,
+		0,
+		0.0
+	],
+	"rifle_8_way/death_from_the_back": [
+		2.97,
+		0,
+		0.0
+	],
+	"rifle_8_way/death_from_the_front": [
+		3.43,
+		0,
+		0.0
+	],
+	"rifle_8_way/idle": [
+		2.1,
+		1,
+		0.0
+	],
+	"rifle_8_way/idle_aiming": [
+		2.1,
+		1,
+		0.0
+	],
+	"rifle_8_way/idle_crouching": [
+		2.1,
+		1,
+		0.0
+	],
+	"rifle_8_way/idle_crouching_aiming": [
+		2.1,
+		1,
+		0.0
+	],
+	"rifle_8_way/jump_down": [
+		0.67,
+		0,
+		0.0
+	],
+	"rifle_8_way/jump_loop": [
+		1.0,
+		1,
+		0.0
+	],
+	"rifle_8_way/jump_up": [
+		0.53,
+		0,
+		0.0
+	],
+	"rifle_8_way/run_backward": [
+		0.5,
+		1,
+		4.47
+	],
+	"rifle_8_way/run_backward_left": [
+		0.5,
+		1,
+		4.47
+	],
+	"rifle_8_way/run_backward_right": [
+		0.5,
+		1,
+		4.21
+	],
+	"rifle_8_way/run_forward": [
+		0.5,
+		1,
+		4.47
+	],
+	"rifle_8_way/run_forward_left": [
+		0.5,
+		1,
+		4.47
+	],
+	"rifle_8_way/run_forward_right": [
+		0.5,
+		1,
+		4.47
+	],
+	"rifle_8_way/run_left": [
+		0.5,
+		1,
+		4.47
+	],
+	"rifle_8_way/run_right": [
+		0.5,
+		1,
+		4.47
+	],
+	"rifle_8_way/sprint_backward": [
+		0.5,
+		1,
+		6.7
+	],
+	"rifle_8_way/sprint_backward_left": [
+		0.5,
+		1,
+		6.7
+	],
+	"rifle_8_way/sprint_backward_right": [
+		0.5,
+		1,
+		6.7
+	],
+	"rifle_8_way/sprint_forward": [
+		0.5,
+		1,
+		6.7
+	],
+	"rifle_8_way/sprint_forward_left": [
+		0.5,
+		1,
+		6.7
+	],
+	"rifle_8_way/sprint_forward_right": [
+		0.5,
+		1,
+		6.7
+	],
+	"rifle_8_way/sprint_left": [
+		0.5,
+		1,
+		6.7
+	],
+	"rifle_8_way/sprint_right": [
+		0.5,
+		1,
+		6.7
+	],
+	"rifle_8_way/turn_90_left": [
+		1.0,
+		0,
+		0.0
+	],
+	"rifle_8_way/turn_90_right": [
+		1.0,
+		0,
+		0.0
+	],
+	"rifle_8_way/walk_backward": [
+		1.0,
+		1,
+		1.73
+	],
+	"rifle_8_way/walk_backward_left": [
+		1.0,
+		1,
+		1.79
+	],
+	"rifle_8_way/walk_backward_right": [
+		1.0,
+		1,
+		1.73
+	],
+	"rifle_8_way/walk_crouching_backward": [
+		1.0,
+		1,
+		1.9
+	],
+	"rifle_8_way/walk_crouching_backward_left": [
+		1.0,
+		1,
+		1.9
+	],
+	"rifle_8_way/walk_crouching_backward_right": [
+		1.0,
+		1,
+		1.83
+	],
+	"rifle_8_way/walk_crouching_forward": [
+		1.0,
+		1,
+		1.9
+	],
+	"rifle_8_way/walk_crouching_forward_left": [
+		1.0,
+		1,
+		1.9
+	],
+	"rifle_8_way/walk_crouching_forward_right": [
+		1.0,
+		1,
+		1.83
+	],
+	"rifle_8_way/walk_crouching_left": [
+		1.0,
+		1,
+		1.9
+	],
+	"rifle_8_way/walk_crouching_right": [
+		1.0,
+		1,
+		1.9
+	],
+	"rifle_8_way/walk_forward": [
+		1.0,
+		1,
+		1.79
+	],
+	"rifle_8_way/walk_forward_left": [
+		1.0,
+		1,
+		1.79
+	],
+	"rifle_8_way/walk_forward_right": [
+		1.0,
+		1,
+		1.79
+	],
+	"rifle_8_way/walk_left": [
+		1.0,
+		1,
+		1.79
+	],
+	"rifle_8_way/walk_right": [
+		1.0,
+		1,
+		1.79
+	],
+	"scary_zombie/running_crawl": [
+		0.67,
+		1,
+		2.01
+	],
+	"scary_zombie/zombie_attack": [
+		2.63,
+		0,
+		0.0
+	],
+	"scary_zombie/zombie_biting": [
+		6.93,
+		0,
+		0.0
+	],
+	"scary_zombie/zombie_biting_2": [
+		2.33,
+		0,
+		0.0
+	],
+	"scary_zombie/zombie_crawl": [
+		5.13,
+		1,
+		0.4
+	],
+	"scary_zombie/zombie_death": [
+		2.97,
+		0,
+		0.0
+	],
+	"scary_zombie/zombie_dying": [
+		3.33,
+		0,
+		0.0
+	],
+	"scary_zombie/zombie_idle": [
+		4.33,
+		1,
+		0.0
+	],
+	"scary_zombie/zombie_neck_bite": [
+		4.17,
+		0,
+		0.0
+	],
+	"scary_zombie/zombie_run": [
+		0.8,
+		1,
+		2.86
+	],
+	"scary_zombie/zombie_scream": [
+		2.8,
+		0,
+		0.0
+	],
+	"scary_zombie/zombie_walk": [
+		4.03,
+		1,
+		0.32
+	]
+}

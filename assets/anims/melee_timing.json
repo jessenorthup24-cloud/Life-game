@@ -1,0 +1,122 @@
+{
+	"pro_melee_axe/standing_melee_attack_360_high": {
+		"end": 1.63,
+		"hits": [
+			0.93
+		],
+		"length": 3.16666674613953,
+		"peak": 10.9,
+		"start": 0.28
+	},
+	"pro_melee_axe/standing_melee_attack_360_low": {
+		"end": 1.5,
+		"hits": [
+			0.93
+		],
+		"length": 2.5,
+		"peak": 8.3,
+		"start": 0.12
+	},
+	"pro_melee_axe/standing_melee_attack_backhand": {
+		"end": 1.77,
+		"hits": [
+			1.0
+		],
+		"length": 3.16666674613953,
+		"peak": 10.8,
+		"start": 0.62
+	},
+	"pro_melee_axe/standing_melee_attack_downward": {
+		"end": 1.28,
+		"hits": [
+			0.73
+		],
+		"length": 2.26666665077209,
+		"peak": 9.3,
+		"start": 0.0
+	},
+	"pro_melee_axe/standing_melee_attack_horizontal": {
+		"end": 1.33,
+		"hits": [
+			0.87
+		],
+		"length": 2.40000009536743,
+		"peak": 11.6,
+		"start": 0.45
+	},
+	"pro_melee_axe/standing_melee_attack_kick_ver_1": {
+		"end": 1.47,
+		"hits": [
+			0.57
+		],
+		"length": 1.86666667461395,
+		"peak": 8.8,
+		"start": 0.18
+	},
+	"pro_melee_axe/standing_melee_attack_kick_ver_2": {
+		"end": 0.97,
+		"hits": [
+			0.6
+		],
+		"length": 1.39999997615814,
+		"peak": 10.8,
+		"start": 0.37
+	},
+	"pro_melee_axe/standing_melee_combo_attack_ver_1": {
+		"end": 3.67,
+		"hits": [
+			1.95,
+			2.87
+		],
+		"length": 4.66666650772095,
+		"peak": 8.9,
+		"start": 0.28
+	},
+	"pro_melee_axe/standing_melee_combo_attack_ver_2": {
+		"end": 2.97,
+		"hits": [
+			0.93,
+			2.5
+		],
+		"length": 4.19999980926514,
+		"peak": 10.7,
+		"start": 0.62
+	},
+	"pro_melee_axe/standing_melee_combo_attack_ver_3": {
+		"end": 1.5,
+		"hits": [
+			1.02
+		],
+		"length": 2.73333334922791,
+		"peak": 11.0,
+		"start": 0.55
+	},
+	"pro_melee_axe/standing_melee_run_jump_attack": {
+		"end": 2.03,
+		"hits": [
+			1.68
+		],
+		"length": 3.66666674613953,
+		"peak": 16.8,
+		"start": 1.25
+	},
+	"scary_zombie/zombie_attack": {
+		"end": 1.6,
+		"hits": [
+			0.9
+		],
+		"length": 2.63333344459534,
+		"peak": 8.6,
+		"start": 0.65
+	},
+	"scary_zombie/zombie_neck_bite": {
+		"end": 3.43,
+		"hits": [
+			0.82,
+			2.87
+		],
+		"length": 4.16666650772095,
+		"peak": 2.9,
+		"start": 0.0
+	}
+}

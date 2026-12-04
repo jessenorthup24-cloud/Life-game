@@ -1,0 +1,94 @@
+name: Build & publish OTA
+
+# Every push to main builds the game, exports the OTA pack + APK and
+# publishes them as the latest GitHub Release. Installed APKs download
+# game.pck from the latest release at launch.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  GODOT_VERSION: 4.4.1
+  # Raise this when a change needs a fresh APK install (engine upgrade,
+  # new Android permission, export option). Older APKs will show a prompt.
+  MIN_APK: 0
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Cache Godot
+        id: cache-godot
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/godot
+            ~/.local/share/godot/export_templates
+          key: godot-${{ env.GODOT_VERSION }}-android
+
+      - name: Install Godot + Android templates
+        if: steps.cache-godot.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/godot
+          curl -sSL -o g.zip https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip
+          unzip -q g.zip -d ~/godot && mv ~/godot/Godot_v${GODOT_VERSION}-stable_linux.x86_64 ~/godot/godot
+          curl -sSL -o t.tpz https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_export_templates.tpz
+          mkdir -p ~/.local/share/godot/export_templates/${GODOT_VERSION}.stable
+          unzip -q t.tpz 'templates/android_*' 'templates/version.txt' -d tpl
+          mv tpl/templates/* ~/.local/share/godot/export_templates/${GODOT_VERSION}.stable/
+
+      - name: Android SDK pieces
+        run: yes | "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" "build-tools;34.0.0" "platforms;android-34" > /dev/null
+
+      - name: Configure export
+        run: |
+          tools/setup_export.sh "$ANDROID_SDK_ROOT" "$JAVA_HOME" "$GITHUB_WORKSPACE"
+          echo "BUILD=${{ github.run_number }}" >> $GITHUB_ENV
+          echo "{\"build\": ${{ github.run_number }}}" > build_info.json
+
+      - name: Import assets
+        run: |
+          ~/godot/godot --headless --path . --import || true
+          ~/godot/godot --headless --path . --import
+
+      - name: Export pack + APK
+        env:
+          GODOT_ANDROID_KEYSTORE_RELEASE_PATH: ${{ github.workspace }}/android/debug.keystore
+          GODOT_ANDROID_KEYSTORE_RELEASE_USER: androiddebugkey
+          GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD: android
+        run: |
+          mkdir -p build
+          ~/godot/godot --headless --path . --export-pack "Android" build/game.pck
+          ~/godot/godot --headless --path . --export-release "Android" build/life-game.apk
+          test -s build/game.pck && test -s build/life-game.apk
+          SHA=$(sha256sum build/game.pck | cut -d' ' -f1)
+          cat > build/version.json <<JSON
+          {"build": $BUILD, "min_apk": $MIN_APK, "sha256": "$SHA",
+           "pck_url": "https://github.com/${{ github.repository }}/releases/download/v$BUILD/game.pck",
+           "commit": "${{ github.sha }}"}
+          JSON
+          cat build/version.json
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          MSG=$(git log -1 --pretty=%s)
+          gh release create "v$BUILD" build/game.pck build/version.json build/life-game.apk \
+            --title "Build $BUILD" --notes "$MSG" --latest
