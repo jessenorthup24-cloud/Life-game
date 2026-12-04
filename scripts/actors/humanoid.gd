@@ -11,6 +11,7 @@ const ANIM_REST_HIPS_Y := 0.909124
 const ARM_BONES := ["LeftShoulder", "LeftArm", "LeftForeArm", "LeftHand",
 	"RightShoulder", "RightArm", "RightForeArm", "RightHand"]
 const UPPER_BONES := ["Spine1", "Spine2", "Neck", "Head", "HeadTop_End"]
+const LEG_BONES := ["LeftUpLeg", "LeftLeg", "LeftFoot", "LeftToeBase", "RightUpLeg", "RightLeg", "RightFoot", "RightToeBase"]
 
 ## stance -> {anims: [full names], idle: name, extra: [[name, Vector2]]}
 const STANCES := {
@@ -171,7 +172,15 @@ func _build_tree(stances: Array) -> void:
 	air.add_input("fall")
 	bt.add_node("air", air, Vector2(900, 0))
 	bt.add_node("fall_anim", _anim_node("action_adventure/falling_idle"), Vector2(700, 200))
-	bt.connect_node("air", 0, "arm_pose")
+	# legs-only air pose in series (a node output can only feed one input):
+	# arms and torso keep holding the weapon while the legs tuck
+	var legs := AnimationNodeBlend2.new()
+	_make_filter(legs, LEG_BONES)
+	bt.add_node("fall_legs", legs, Vector2(800, 300))
+	bt.add_node("fall_legs_anim", _anim_node("rifle_8_way/jump_loop"), Vector2(700, 400))
+	bt.connect_node("fall_legs", 0, "arm_pose")
+	bt.connect_node("fall_legs", 1, "fall_legs_anim")
+	bt.connect_node("air", 0, "fall_legs")
 	bt.connect_node("air", 1, "fall_anim")
 	# upper-body one shot (attacks while moving)
 	var upper := AnimationNodeOneShot.new()
@@ -200,6 +209,7 @@ func _build_tree(stances: Array) -> void:
 	tree.root_node = NodePath("..")
 	tree.active = true
 	tree.set("parameters/arm_pose/blend_amount", 0.0)
+	tree.set("parameters/fall_legs/blend_amount", 0.0)
 	tree.set("parameters/speed_ts/scale", 1.0)
 	tree.set("parameters/upper_ts/scale", 1.0)
 	tree.set("parameters/full_ts/scale", 1.0)
@@ -222,6 +232,11 @@ func set_move(local_vel: Vector2) -> void:
 		scale = lerpf(1.0, spd / top, 0.85)
 		local_vel = local_vel / spd * top
 	tree.set("parameters/bs_%s/blend_position" % stance, local_vel)
+	# re-assert transition states until the tree has actually applied them
+	if String(tree.get("parameters/stance/current_state")) != stance:
+		tree.set("parameters/stance/transition_request", stance)
+	if String(tree.get("parameters/air/current_state")) != _air_state:
+		tree.set("parameters/air/transition_request", _air_state)
 	tree.set("parameters/speed_ts/scale", scale)
 
 func set_arm_pose(anim: String, amount: float) -> void:
@@ -230,14 +245,34 @@ func set_arm_pose(anim: String, amount: float) -> void:
 		node.animation = anim
 	tree.set("parameters/arm_pose/blend_amount", amount)
 
-func set_falling(on: bool, anim := "action_adventure/falling_idle") -> void:
-	var node: AnimationNodeAnimation = _blend.root.get_node("fall_anim")
+var _air_state := "ground"
+var _legs_target := 0.0
+var _legs_amount := 0.0
+func set_falling(on: bool, anim := "action_adventure/falling_idle", legs_only := false) -> void:
+	var node: AnimationNodeAnimation = _blend.root.get_node("fall_legs_anim" if legs_only else "fall_anim")
 	if node.animation != anim:
 		node.animation = anim
-	tree.set("parameters/air/transition_request", "fall" if on else "ground")
+	_legs_target = 1.0 if on and legs_only else 0.0
+	var st := "fall" if on and not legs_only else "ground"
+	if st != _air_state:
+		_air_state = st
+		tree.set("parameters/air/transition_request", st)
 
-## Plays a one-shot on "full" or "upper". from/to crop the clip.
-## Returns the real duration in seconds.
+func _process(delta: float) -> void:
+	if tree == null or ragdolled:
+		return
+	_legs_amount = move_toward(_legs_amount, _legs_target, delta * 6.0)
+	tree.set("parameters/fall_legs/blend_amount", _legs_amount)
+
+## Model-space root travel of a baked one-shot at time t (meters, x right / z forward).
+static func root_at(anim: String, t: float) -> Vector2:
+	var c: PackedVector2Array = AnimDB.get_anim(anim).get_meta("root", PackedVector2Array())
+	if c.is_empty():
+		return Vector2.ZERO
+	var f := clampf(t * 30.0, 0.0, c.size() - 1.001)
+	var i := int(f)
+	return c[i].lerp(c[mini(i + 1, c.size() - 1)], f - i)
+
 func play_action(anim: String, layer := "full", from := 0.0, to := -1.0, speed := 1.0,
 		fade_in := 0.12, fade_out := 0.25) -> float:
 	var a := AnimDB.get_anim(anim)

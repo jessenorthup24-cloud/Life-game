@@ -18,6 +18,7 @@ const W := {
 		"aim_anim": "pistol/pistol_idle", "grip": Vector3(0.02, -0.07, 0.0), "muzzle": Vector3(0.5, 0.05, 0.0),
 		"damage": 45, "rpm": 240, "auto": false, "mag": 6, "reload": 1.8, "spread": 0.6, "pellets": 1,
 		"recoil": 3.6, "kick": 0.09, "force": 9.0, "range": 120.0, "zoom": 1.2,
+		"reload_style": "revolver", "fore": Vector3(0.03, -0.12, 0.0), "support_ik": false,
 		"sound": {"pitch": 1.0, "body": 0.7, "length": 0.45},
 	},
 	"rifle": {
@@ -25,6 +26,7 @@ const W := {
 		"aim_anim": "rifle_8_way/idle_aiming", "grip": Vector3(0.05, 0.03, 0.0), "fore": Vector3(0.74, 0.06, 0.0), "muzzle": Vector3(1.18, 0.11, 0.0),
 		"damage": 30, "rpm": 640, "auto": true, "mag": 30, "reload": 2.2, "spread": 0.9, "pellets": 1,
 		"recoil": 1.5, "kick": 0.05, "force": 6.0, "range": 200.0, "zoom": 1.35,
+		"reload_style": "mag",
 		"sound": {"pitch": 1.25, "body": 0.55, "length": 0.32},
 	},
 	"shotgun": {
@@ -32,6 +34,7 @@ const W := {
 		"aim_anim": "rifle_8_way/idle_aiming", "grip": Vector3(0.08, 0.04, 0.0), "fore": Vector3(0.62, 0.05, 0.0), "muzzle": Vector3(1.27, 0.12, 0.0),
 		"damage": 16, "rpm": 70, "auto": false, "mag": 6, "reload": 2.8, "spread": 4.5, "pellets": 9,
 		"recoil": 7.0, "kick": 0.16, "force": 5.0, "range": 60.0, "zoom": 1.2,
+		"reload_style": "shell", "per_shell": 0.5, "cycle": "pump", "cycle_time": 0.45,
 		"sound": {"pitch": 0.7, "body": 1.0, "length": 0.7},
 	},
 	"sniper": {
@@ -39,6 +42,7 @@ const W := {
 		"aim_anim": "rifle_8_way/idle_aiming", "grip": Vector3(0.06, 0.05, 0.0), "fore": Vector3(0.5, 0.06, 0.0), "muzzle": Vector3(1.27, 0.06, 0.0),
 		"damage": 160, "rpm": 45, "auto": false, "mag": 5, "reload": 3.0, "spread": 0.05, "pellets": 1,
 		"recoil": 9.0, "kick": 0.18, "force": 28.0, "range": 400.0, "zoom": 3.5,
+		"reload_style": "mag", "cycle": "bolt", "cycle_time": 0.9,
 		"sound": {"pitch": 0.85, "body": 1.0, "length": 0.9},
 	},
 	"axe": {
@@ -84,6 +88,23 @@ const W := {
 		"heavy": {"anim": "pro_melee_axe/standing_melee_combo_attack_ver_3", "speed": 1.8, "damage": 60, "range": 1.5, "force": 250.0},
 		"run_attack": {"anim": "pro_melee_axe/standing_melee_run_jump_attack", "speed": 1.6, "damage": 60, "range": 1.8, "force": 300.0},
 	},
+}
+
+## Procedural reloads: [time 0..1, palm position in weapon space (m from grip)].
+## "F" = the support grip point. prop = [show_from, show_to] for the mag/shell in hand.
+const RELOADS := {
+	"mag": {"keys": [[0.0, "F"], [0.14, Vector3(0.14, -0.13, -0.03)], [0.3, Vector3(0.1, -0.3, -0.12)],
+		[0.45, Vector3(-0.05, -0.42, -0.22)], [0.6, Vector3(0.1, -0.28, -0.1)], [0.72, Vector3(0.14, -0.13, -0.03)],
+		[0.76, Vector3(0.14, -0.09, -0.03)], [0.88, Vector3(0.12, 0.03, 0.08)], [0.94, Vector3(0.02, 0.03, 0.08)], [1.0, "F"]],
+		"prop": [0.3, 0.73], "roll": -0.45, "pitch": -0.15, "prop_size": Vector3(0.035, 0.17, 0.07)},
+	"revolver": {"keys": [[0.0, "F"], [0.15, Vector3(0.05, 0.0, -0.05)], [0.3, Vector3(0.06, 0.03, -0.04)],
+		[0.48, Vector3(-0.08, -0.35, -0.18)], [0.68, Vector3(0.05, -0.01, -0.06)], [0.82, Vector3(0.05, 0.0, -0.03)], [1.0, "F"]],
+		"prop": [0.48, 0.72], "roll": -0.6, "pitch": 0.25, "prop_size": Vector3(0.04, 0.03, 0.04)},
+	"shell": {"keys": [[0.0, Vector3(0.1, -0.07, 0.0)], [0.45, Vector3(-0.02, -0.38, -0.2)], [1.0, Vector3(0.1, -0.07, 0.0)]],
+		"prop": [0.4, 0.95], "roll": -0.55, "pitch": -0.1, "prop_size": Vector3(0.022, 0.06, 0.022)},
+	"pump": {"keys": [[0.0, "F"], [0.45, "F-"], [1.0, "F"]], "roll": 0.0, "pitch": 0.08},
+	"bolt": {"keys": [[0.0, "F"], [0.25, Vector3(0.0, 0.035, 0.07)], [0.5, Vector3(-0.09, 0.035, 0.07)],
+		[0.7, Vector3(0.0, 0.035, 0.07)], [1.0, "F"]], "roll": 0.15, "pitch": 0.05},
 }
 
 static var _tex: Texture2D

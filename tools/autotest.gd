@@ -50,17 +50,71 @@ func _process(d):
 				var c2: Camera3D = get_node("SideCam")
 				var hand = p.body.bone_global("LeftHand").origin
 				c2.fov = 35
-				c2.look_at_from_position(hand + p.global_transform.basis * Vector3(-1.1, 0.25, -0.4), hand + Vector3(0, 0.0, 0))
+				var bb = p.body.global_transform.basis
+				var view_off = Vector3(0.05, 2.3, -0.35) if int(t * 2.0) % 2 == 0 else Vector3(0.15, 0.7, -1.2)
+				c2.look_at_from_position(p.global_position + bb * view_off, p.global_position + bb * Vector3(0.05, 1.3, -0.4), bb * Vector3(0, 0, -1) if view_off.y > 2.0 else Vector3.UP)
 				c2.current = true
-				if fmod(t, 2.0) > 1.85: shot("hand_%s" % seq[i])
+				if fmod(t, 2.0) > 1.7 and fmod(t, 2.0) < 1.85: shot("hand_%s" % seq[i])
+				if fmod(t, 2.0) > 1.92: shot("handb_%s" % seq[i])
 			if fmod(t, 2.0) > 0.9 and fmod(t, 2.0) < 1.1:
 				var fr = p.weapons.aim_frame()
 				if not fr.is_empty():
 					var want = (p.aim_point - fr[1]).normalized()
+					var sk = p.body.skeleton
+					var lh = p.body.bone_global("LeftHand")
+					var palm = lh * Vector3(0, 0.075, 0)
+					var wd = WeaponData.W[seq[i]]
+					var fore_w = fr[0] * ((wd.fore - wd.grip) * float(wd.scale))
+					var ls = p.body.bone_global("LeftArm").origin
+					var la = p.body.bone_global("LeftForeArm").origin
+					print("HAND ", seq[i], " palm->fore=", palm.distance_to(fore_w), " local_off=", fr[0].basis.inverse() * (palm - fore_w), " shoulder->fore=", ls.distance_to(fore_w), " arm=", ls.distance_to(la) + la.distance_to(lh.origin), " ikw=", p.body.pose.ik_weight)
 					print("ALIGN ", seq[i], " err_deg=", rad_to_deg(fr[0].basis.x.normalized().angle_to(want)), " yaw_off=", rad_to_deg(p._aim_yaw_off), " pitch_off=", rad_to_deg(p._aim_pitch_off))
-			elif fmod(t, 2.0) > 1.0:
+			if fmod(t, 2.0) > 1.0 and fmod(t, 2.0) <= 1.55:
 				p.rig.cam.current = true
 				if fmod(t, 2.0) > 1.35: shot("back_%s" % seq[i])
+		"reload":
+			var seq2 = ["rifle", "shotgun", "pistol", "sniper"]
+			var j = int(t / 3.0)
+			if j >= seq2.size(): quit_now(); return
+			var lt = fmod(t, 3.0)
+			if not shots.has("rw%d" % j):
+				shots["rw%d" % j] = true
+				GameInput.weapon_select = seq2[j]
+			if lt > 0.6 and not shots.has("rr%d" % j):
+				shots["rr%d" % j] = true
+				p.weapons.ammo[seq2[j]] = 0 if seq2[j] != "shotgun" else 4
+				GameInput.reload_pressed = true
+			if not has_node("SideCam"):
+				var c = Camera3D.new(); c.name = "SideCam"; add_child(c); c.fov = 40
+			var c3: Camera3D = get_node("SideCam")
+			var hand2 = p.body.bone_global("RightHand").origin
+			c3.look_at_from_position(hand2 + p.body.global_transform.basis * Vector3(-0.9, 0.35, -0.6), hand2 + Vector3(0, -0.1, 0))
+			c3.current = true
+			var wsys = p.weapons
+			var fr2 = wsys.aim_frame()
+			if not fr2.is_empty() and int(t * 4) % 2 == 0:
+				print("DBG ", seq2[j], " rel=", snappedf(wsys._reloading, 0.01), " barrel=", fr2[0].basis.x.normalized().snappedf(0.01), " roll=", snappedf(p.body.pose.gun_roll, 0.01), " pitch=", snappedf(p.body.pose.gun_pitch, 0.01), " ikw=", snappedf(p.body.pose.ik_weight, 0.01), " full=", p.body.is_action_playing("full"), " upper=", p.body.is_action_playing("upper"), " stance=", p.body.stance)
+			if wsys._reloading > 0.0:
+				var pr = 1.0 - wsys._reloading / wsys._reload_total
+				for mark in [0.2, 0.45, 0.75]:
+					if pr > mark and not shots.has("reload_%s_%s" % [seq2[j], mark]):
+						shot("reload_%s_%s" % [seq2[j], mark])
+		"jumps":
+			if not shots.has("ws"):
+				shots["ws"] = true
+				GameInput.weapon_select = "rifle"
+			GameInput.move = Vector2(0, 1) if t > 0.5 and t < 2.5 else Vector2.ZERO
+			if t > 1.2 and t < 1.3: GameInput.jump_pressed = true
+			if t > 1.45: shot("rifle_jump")
+			if t > 2.4 and not shots.has("ws2"):
+				shots["ws2"] = true
+				GameInput.weapon_select = "unarmed"
+			GameInput.sprint = t > 3.0 and t < 4.6
+			if t > 3.0 and t < 4.6: GameInput.move = Vector2(0, 1)
+			if t > 4.75: shot("stop1")
+			if t > 5.05: shot("stop2")
+			if t > 4.6 and t < 5.6: print("STOP v=", snappedf(Vector3(p.velocity.x, 0, p.velocity.z).length(), 0.01), " root=", p._root_anim)
+			if t > 6.0: quit_now()
 		"gun":
 			if t > 0.5 and t < 0.6: GameInput.weapon_select = "rifle"
 			GameInput.aim = t > 1.0

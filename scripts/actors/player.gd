@@ -47,6 +47,11 @@ var _was_moving_fast := 0.0
 var _aim_yaw_off := 0.0
 var _aim_pitch_off := 0.0
 var aim_point := Vector3.ZERO
+var _root_anim := ""
+var _root_t := 0.0
+var _root_dur := 0.0
+var _root_speed := 1.0
+var _root_from := 0.0
 
 func _ready() -> void:
 	collision_layer = 2
@@ -151,6 +156,18 @@ func _physics_process(delta: float) -> void:
 	else:
 		# a little air control, momentum mostly kept
 		hv = hv.move_toward(desired.normalized() * maxf(speed, target_speed * 0.6) if desired.length() > 0.1 else hv, 2.0 * delta)
+	if _root_anim != "":
+		_root_t += delta
+		if _root_t >= _root_dur or GameInput.move.length() > 0.3 or not on_floor:
+			_root_anim = ""
+		else:
+			# capsule follows the clip's own travel, so feet stay planted
+			var t0 := _root_from + (_root_t - delta) * _root_speed
+			var t1 := _root_from + _root_t * _root_speed
+			var d := Humanoid.root_at(_root_anim, t1) - Humanoid.root_at(_root_anim, t0)
+			var fwd := -global_transform.basis.z
+			var v := fwd * (d.y / delta) * body.skeleton.motion_scale
+			hv = v
 	velocity.x = hv.x
 	velocity.z = hv.z
 
@@ -159,7 +176,12 @@ func _physics_process(delta: float) -> void:
 		_jump_buffer = 0.0
 		_air_time = COYOTE
 		velocity.y = JUMP_VELOCITY
-		body.play_action("action_adventure/jumping_up", "full", 0.0, -1.0, 1.0, 0.06, 0.12)
+		_root_anim = ""
+		match _jump_set():
+			"rifle":
+				body.play_action("rifle_8_way/jump_up", "full", 0.12, 0.5, 1.3, 0.06, 0.15)
+			"unarmed":
+				body.play_action("action_adventure/jumping_up", "full", 0.0, -1.0, 1.0, 0.06, 0.12)
 		_drop_vel -= 0.6
 	if not on_floor:
 		velocity.y -= GRAVITY * delta
@@ -214,6 +236,8 @@ func _land(impact: float, hspeed: float) -> void:
 		if impact > 18.0:
 			take_hit({"damage": (impact - 18.0) * 6.0, "dir": Vector3.DOWN, "point": global_position, "force": 0.0})
 	else:
+		if _jump_set() == "rifle" and impact > 4.0:
+			body.play_action("rifle_8_way/jump_down", "full", 0.0, 0.55, 1.25, 0.05, 0.2)
 		_drop_vel += clampf(impact * 0.11, 0.0, 1.0)
 		rig.add_trauma(clampf(impact * 0.02, 0, 0.2))
 	Sfx.play(self, Sfx.footstep(), global_position, -2.0 + clampf(impact, 0, 10) * 0.6)
@@ -259,8 +283,16 @@ func _update_animation(delta: float, combat: bool) -> void:
 	if body.stance != stance:
 		body.set_stance(stance)
 	body.set_move(Vector2(local.x, -local.z))
-	body.set_falling(_air_time > 0.12 and not is_on_floor(),
-		"rifle_8_way/jump_loop" if stance in ["rifle", "crouch"] else "action_adventure/falling_idle")
+	var js := _jump_set()
+	var airborne := _air_time > 0.12 and not is_on_floor()
+	match js:
+		"rifle":
+			body.set_falling(airborne, "rifle_8_way/jump_loop", false)
+		"unarmed":
+			body.set_falling(airborne, "action_adventure/falling_idle", false)
+		_:
+			# pistol / melee / injured: legs jump, arms keep holding the weapon
+			body.set_falling(airborne, "rifle_8_way/jump_loop", true)
 	# hold the weapon pose over fast locomotion
 	var arm_anim := weapons.arm_pose()
 	var arm_amount := 0.0
@@ -285,14 +317,14 @@ func _update_animation(delta: float, combat: bool) -> void:
 	rig.aim_blend = lerpf(rig.aim_blend, 1.0 if (GameInput.aim and weapons.is_gun()) else 0.0, 1.0 - exp(-delta * 10.0))
 	rig.zoom = weapons.zoom()
 	rig.crouch_blend = lerpf(rig.crouch_blend, 1.0 if _crouching else 0.0, 1.0 - exp(-delta * 8.0))
-	# stopping hard from a sprint plants the feet
-	if hv.length() > 4.5:
+	# stopping from a run plants the feet (root-motion stop clip)
+	if hv.length() > 3.3:
 		_was_moving_fast = 0.35
 	else:
 		_was_moving_fast = maxf(_was_moving_fast - delta, 0.0)
 	if _was_moving_fast > 0.0 and GameInput.move.length() < 0.1 and stance == "unarmed" and is_on_floor() \
-			and not body.is_action_playing("full"):
-		body.play_action("action_adventure/run_to_stop", "full", 0.05, 0.85, 1.15, 0.12, 0.3)
+			and not body.is_action_playing("full") and _root_anim == "":
+		_start_stop(hv.length())
 		_was_moving_fast = 0.0
 
 ## Finds what the crosshair is on, then turns the body and bends the spine
@@ -336,6 +368,26 @@ func _update_aim_correction(delta: float, combat: bool) -> void:
 		var k2 := 1.0 - exp(-delta * 4.0)
 		_aim_yaw_off = lerpf(_aim_yaw_off, 0.0, k2)
 		_aim_pitch_off = lerpf(_aim_pitch_off, 0.0, k2)
+
+## Which jump set fits the current weapon: "rifle" (rifle pack clips),
+## "unarmed" (free-hand clips) or "legs" (legs only, arms keep the weapon).
+func _jump_set() -> String:
+	var st := weapons.stance()
+	if st == "rifle":
+		return "rifle"
+	if st == "unarmed" and hp >= 35.0:
+		return "unarmed"
+	return "legs"
+
+func _start_stop(speed: float) -> void:
+	_root_anim = "action_adventure/run_to_stop"
+	# the clip enters at ~4 m/s; play it faster when stopping from a sprint
+	_root_speed = clampf(speed / 4.0, 0.9, 1.5)
+	_root_from = 0.0
+	var len := AnimDB.get_anim(_root_anim).length
+	_root_dur = (len - 0.05) / _root_speed
+	_root_t = 0.0
+	body.play_action(_root_anim, "full", 0.0, len - 0.05, _root_speed, 0.15, 0.3)
 
 func _footsteps(delta: float, speed: float) -> void:
 	if not is_on_floor() or speed < 0.5:

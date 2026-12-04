@@ -10,6 +10,10 @@ const DST := "res://assets/anims"
 const ANIM_REST_HIPS_Y := 0.909124
 
 const LOOP_WORDS := ["idle", "walk", "run", "sprint", "strafe", "crawl", "sneak", "falling_idle"]
+## One-shots whose forward travel should drive the capsule instead of
+## sliding the mesh away from it (root motion is stored as a curve).
+const STRIP_ROOT := ["run_to_stop", "jumping_up", "hard_landing", "falling_to_roll", "jump_up",
+	"jump_down", "pistol_jump", "pistol_jump_2", "unarmed_jump", "unarmed_jump_running", "standing_jump"]
 const ONESHOT_WORDS := ["turn", "_to_", "jump", "attack", "death", "dying", "react", "landing",
 	"roll", "stop", "equip", "disarm", "taunt", "bite", "biting", "scream", "combo", "stand_to", "cover_to"]
 
@@ -103,6 +107,19 @@ func _bake(path: String) -> Animation:
 				v.z -= p0.z
 				out.track_set_key_value(hips_track, k, v)
 		out.set_meta("travel", travel)
+		if not loop and STRIP_ROOT.has(n):
+			# sample model-space XZ displacement at 30 Hz, then pin the hips in place
+			var curve := PackedVector2Array()
+			var steps := int(out.length * 30.0) + 1
+			for i in steps:
+				var v: Vector3 = out.position_track_interpolate(hips_track, minf(i / 30.0, out.length)) - p0
+				curve.append(Vector2(v.x, v.z))
+			out.set_meta("root", curve)
+			for k in kc:
+				var v2: Vector3 = out.track_get_key_value(hips_track, k)
+				v2.x = 0.0
+				v2.z = 0.0
+				out.track_set_key_value(hips_track, k, v2)
 	out.set_meta("speed", speed)
 	out.set_meta("dir", dir)
 	out.optimize(0.01, 0.01, 3)

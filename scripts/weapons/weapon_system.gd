@@ -24,6 +24,10 @@ var _kick_vel := 0.0
 var _gun_local := Transform3D()
 var _pivot: Node3D
 var _grip := {}
+var _reload_total := 1.0
+var _cycle_t := -1.0       # pump / bolt cycle after a shot
+var _cycle_delay := 0.0
+var _prop: Node3D
 # melee
 var _attack_t := -1.0
 var _attack := {}
@@ -79,6 +83,8 @@ func equip(id: String) -> void:
 	current = id
 	_attack_t = -1.0
 	_reloading = 0.0
+	_cycle_t = -1.0
+	_cycle_delay = 0.0
 	reattach()
 	player.weapon_changed.emit(id)
 	_emit_ammo()
@@ -92,6 +98,7 @@ func equip(id: String) -> void:
 func reattach() -> void:
 	if _mount and is_instance_valid(_mount):
 		_mount.queue_free()
+	_set_prop(false)
 	_mount = null
 	_pivot = null
 	_weapon_node = null
@@ -161,9 +168,29 @@ func _physics_process(delta: float) -> void:
 	if _reloading > 0.0:
 		_reloading -= delta
 		if _reloading <= 0.0:
-			ammo[current] = data().mag
-			Sfx.play(player, Sfx.click(1.4), player.global_position + Vector3.UP, -4.0)
+			var dd := data()
+			if dd.has("per_shell"):
+				ammo[current] = mini(ammo[current] + 1, dd.mag)
+				Sfx.play(player, Sfx.click(1.8), player.global_position + Vector3.UP, -6.0)
+				if ammo[current] < dd.mag and not GameInput.fire:
+					_reloading = dd.per_shell
+					_reload_total = dd.per_shell
+				else:
+					_start_cycle(0.0)
+			else:
+				ammo[current] = dd.mag
+				Sfx.play(player, Sfx.click(1.4), player.global_position + Vector3.UP, -4.0)
 			_emit_ammo()
+	if _cycle_t >= 0.0 or _cycle_delay > 0.0:
+		if _cycle_delay > 0.0:
+			_cycle_delay -= delta
+			if _cycle_delay <= 0.0:
+				_cycle_t = 0.0
+				Sfx.play(player, Sfx.click(0.7), player.global_position + Vector3.UP, -5.0)
+		else:
+			_cycle_t += delta
+			if _cycle_t >= float(data().get("cycle_time", 0.5)):
+				_cycle_t = -1.0
 	if is_gun():
 		_gun_update(delta)
 	else:
@@ -177,20 +204,91 @@ func _physics_process(delta: float) -> void:
 		_weapon_node.transform = Transform3D(Basis(Vector3(0, 0, 1), _kick * 2.2), Vector3(-_kick * 0.6, 0, 0))
 	_update_support_ik(delta)
 
-## Pins the left hand to the handguard of two-handed guns.
+## Drives the support hand: pinned to the handguard on two-handed guns,
+## and along a keyframed path during reloads, pumps and bolt cycles.
 func _update_support_ik(delta: float) -> void:
 	var pose := player.body.pose
 	var d := data()
+	var style := ""
+	var p := 0.0
+	if is_gun() and _reloading > 0.0:
+		style = d.get("reload_style", "")
+		p = 1.0 - _reloading / maxf(_reload_total, 0.01)
+	elif is_gun() and _cycle_t >= 0.0:
+		style = d.get("cycle", "")
+		p = _cycle_t / float(d.get("cycle_time", 0.5))
 	var want := 0.0
-	if d.has("fore") and _weapon_node and _reloading <= 0.0 and not player.body.is_action_playing("full"):
+	var full_anim := String((player.body._blend.root.get_node("full_anim") as AnimationNodeAnimation).animation)
+	var full_ok := not player.body.is_action_playing("full") or full_anim.begins_with("rifle_8_way")
+	if d.has("fore") and _weapon_node and full_ok and (d.get("support_ik", true) or style != ""):
 		want = 1.0
 		var sc: float = d.get("scale", 1.0)
-		pose.ik_fore = (d.fore - d.grip) * sc
+		var fore: Vector3 = (d.fore - d.grip) * sc
 		pose.ik_hand_to_weapon = _gun_local * _weapon_node.transform
-		if not _grip.is_empty():
+		# long guns use the explicit wrap grip; the revolver keeps its anim cup grip
+		if d.get("support_ik", true) or _grip.is_empty():
+			pose.ik_basis_w = ProceduralPose.SUPPORT_BASIS
+		else:
 			pose.ik_basis_w = _grip.basis_w
-			pose.ik_palm_n = _grip.palm_n
-	pose.ik_weight = move_toward(pose.ik_weight, want, delta * 6.0)
+		var env := 0.0
+		if style != "":
+			var r: Dictionary = WeaponData.RELOADS[style]
+			pose.ik_fore = _path_point(r.keys, p, fore)
+			env = smoothstep(0.0, 0.12, p) * (1.0 - smoothstep(0.86, 1.0, p))
+			if style == "shell":
+				env = 1.0  # stays tilted between shells
+			pose.gun_roll = lerpf(pose.gun_roll, float(r.get("roll", 0.0)) * env, 1.0 - exp(-delta * 14.0))
+			pose.gun_pitch = lerpf(pose.gun_pitch, float(r.get("pitch", 0.0)) * env, 1.0 - exp(-delta * 14.0))
+			var pr: Array = r.get("prop", [])
+			_set_prop(pr.size() == 2 and p >= pr[0] and p <= pr[1], r.get("prop_size", Vector3.ONE * 0.04))
+		else:
+			pose.ik_fore = pose.ik_fore.lerp(fore, 1.0 - exp(-delta * 18.0))
+			pose.gun_roll = lerpf(pose.gun_roll, 0.0, 1.0 - exp(-delta * 10.0))
+			pose.gun_pitch = lerpf(pose.gun_pitch, 0.0, 1.0 - exp(-delta * 10.0))
+			_set_prop(false)
+		pose.head_down = lerpf(pose.head_down, 0.28 * env if style in ["mag", "revolver", "shell"] else 0.0, 1.0 - exp(-delta * 8.0))
+	else:
+		pose.gun_roll = lerpf(pose.gun_roll, 0.0, 1.0 - exp(-delta * 10.0))
+		pose.gun_pitch = lerpf(pose.gun_pitch, 0.0, 1.0 - exp(-delta * 10.0))
+		pose.head_down = lerpf(pose.head_down, 0.0, 1.0 - exp(-delta * 8.0))
+		_set_prop(false)
+	pose.ik_weight = move_toward(pose.ik_weight, want, delta * 7.0)
+	# fingers wrap the handguard when holding it, loosen while grabbing mags
+	var curl := 1.0 if style == "" else 0.55
+	pose.finger_curl = move_toward(pose.finger_curl, curl * pose.ik_weight, delta * 6.0)
+
+func _path_point(keys: Array, p: float, fore: Vector3) -> Vector3:
+	var pts := []
+	for k in keys:
+		var v = k[1]
+		if v is String:
+			v = fore if v == "F" else fore - Vector3(0.12, 0, 0)
+		pts.append([float(k[0]), v])
+	for i in range(pts.size() - 1):
+		if p <= pts[i + 1][0]:
+			var a: float = pts[i][0]
+			var b: float = pts[i + 1][0]
+			var t := smoothstep(0.0, 1.0, (p - a) / maxf(b - a, 0.0001))
+			return (pts[i][1] as Vector3).lerp(pts[i + 1][1], t)
+	return pts[-1][1]
+
+## Magazine / shell / speedloader in the support hand during reloads.
+func _set_prop(on: bool, size := Vector3(0.03, 0.15, 0.06)) -> void:
+	if on and _prop == null:
+		var mi := MeshInstance3D.new()
+		var bm := BoxMesh.new()
+		bm.size = size
+		mi.mesh = bm
+		var m := StandardMaterial3D.new()
+		m.albedo_color = Color(0.12, 0.12, 0.13) if current != "shotgun" else Color(0.75, 0.12, 0.08)
+		m.metallic = 0.6
+		m.roughness = 0.4
+		mi.material_override = m
+		_prop = player.body.attach("LeftHand", mi, Transform3D(Basis(), Vector3(0, 0.08, 0.05)))
+	elif not on and _prop != null:
+		if is_instance_valid(_prop):
+			_prop.queue_free()
+		_prop = null
 
 ## Un-kicked weapon frame (global) and muzzle point, for aim correction.
 func aim_frame() -> Array:
@@ -205,7 +303,9 @@ func _gun_update(_delta: float) -> void:
 	if GameInput.reload_pressed and ammo[current] < d.mag and _reloading <= 0.0:
 		_start_reload()
 	var want: bool = GameInput.fire and (d.auto or not _fire_held_prev)
-	if want and _cooldown <= 0.0 and _reloading <= 0.0:
+	if want and d.has("per_shell") and _reloading > 0.0 and ammo[current] > 0:
+		_reloading = 0.0  # tap fire to stop loading shells
+	if want and _cooldown <= 0.0 and _reloading <= 0.0 and _cycle_t < 0.0 and _cycle_delay <= 0.0:
 		if ammo[current] <= 0:
 			if not _fire_held_prev:
 				Sfx.play(player, Sfx.click(0.8), player.global_position + Vector3.UP, -2.0)
@@ -213,8 +313,18 @@ func _gun_update(_delta: float) -> void:
 			return
 		_fire()
 
+func _start_cycle(delay: float) -> void:
+	if not data().has("cycle"):
+		return
+	_cycle_delay = maxf(delay, 0.001)
+	_cycle_t = -1.0
+
 func _start_reload() -> void:
-	_reloading = data().reload
+	var dr := data()
+	_cycle_t = -1.0
+	_cycle_delay = 0.0
+	_reloading = dr.per_shell if dr.has("per_shell") else dr.reload
+	_reload_total = _reloading
 	Sfx.play(player, Sfx.click(1.0), player.global_position + Vector3.UP, -6.0)
 	_emit_ammo()
 
@@ -267,6 +377,8 @@ func _fire() -> void:
 	_emit_ammo()
 	if ammo[current] <= 0:
 		_start_reload()
+	else:
+		_start_cycle(0.12)
 
 func _spread_dir(b: Basis, cone: float) -> Vector3:
 	var r := sqrt(_rng.randf()) * tan(cone)
