@@ -27,12 +27,28 @@ static func bone_pose_model(sk: Skeleton3D, a: Animation, bone: String, t: float
 		g = g * Transform3D(Basis(rot), pos)
 	return g
 
-static func gun_local(sk: Skeleton3D, aim_anim: String) -> Transform3D:
+static func gun_local(sk: Skeleton3D, aim_anim: String, weapon_id := "") -> Transform3D:
 	var a := AnimDB.get_anim(aim_anim)
 	var h := bone_pose_model(sk, a, "RightHand", 0.0)
-	# barrel (+X) forward (+Z in model space), up stays up
-	var d := Basis(Vector3(0, 0, 1), Vector3(0, 1, 0), Vector3(-1, 0, 0))
 	var origin := h * PALM
+	var d := Basis(Vector3(0, 0, 1), Vector3(0, 1, 0), Vector3(-1, 0, 0))  # barrel forward, up up
+	var w: Dictionary = WeaponData.W.get(weapon_id, {})
+	if w.has("fore"):
+		# two-handed: lay the gun along the line from the trigger hand to the
+		# support hand so the stock meets the shoulder and the front hand sits
+		# on the handguard
+		var lh := bone_pose_model(sk, a, "LeftHand", 0.0)
+		var lp := lh * PALM
+		var sc: float = w.get("scale", 1.0)
+		var u: Vector3 = ((w.fore - w.grip) * sc).normalized()   # mesh-space grip -> handguard
+		var v := (lp - origin).normalized()                      # model-space right palm -> left palm
+		# keep the muzzle near level: blend toward straight ahead
+		v = v.lerp(Vector3(0, v.y, 1).normalized(), float(w.get("level", 0.35))).normalized()
+		var a3 := u.cross(Vector3.UP).normalized()
+		var A := Basis(u, a3.cross(u), a3)
+		var b3 := v.cross(Vector3.UP).normalized()
+		var B := Basis(v, b3.cross(v), b3)
+		d = B * A.transposed()
 	return h.affine_inverse() * Transform3D(d, origin)
 
 static func melee_local() -> Transform3D:

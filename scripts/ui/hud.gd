@@ -32,9 +32,9 @@ var _touch_mode := false
 func setup(w: Node3D) -> void:
 	world = w
 	player = w.player
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_touch_mode = DisplayServer.is_touchscreen_available() or OS.has_feature("mobile")
+	_touch_mode = DisplayServer.is_touchscreen_available() or OS.has_feature("mobile") or OS.has_environment("FORCE_TOUCH")
 	GameInput.touch_active = _touch_mode
 	_build()
 	player.health_changed.connect(func(hp): health_bar.value = hp)
@@ -50,40 +50,12 @@ func _theme_button(b: Button, font_size := 22) -> void:
 	b.focus_mode = Control.FOCUS_NONE
 
 func _build() -> void:
-	touch = TouchControls.new()
-	add_child(touch)
-	touch.visible = _touch_mode
 	crosshair = Control.new()
-	crosshair.set_anchors_preset(Control.PRESET_FULL_RECT)
+	crosshair.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	crosshair.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	crosshair.draw.connect(_draw_crosshair)
 	add_child(crosshair)
-	# top-left tools
-	tools_bar = HBoxContainer.new()
-	tools_bar.position = Vector2(16, 12)
-	tools_bar.add_theme_constant_override("separation", 8)
-	add_child(tools_bar)
-	for t in [["Anims", _open_browser], ["+3 Zombies", func(): world.spawn_zombies(3)],
-			["Character", _cycle_character], ["Slow-mo", _toggle_slowmo], ["Ragdoll me", _ragdoll_me],
-			["Settings", _toggle_settings], ["Respawn", func(): player.respawn()]]:
-		var b := Button.new()
-		b.text = t[0]
-		_theme_button(b, 20)
-		b.pressed.connect(t[1])
-		tools_bar.add_child(b)
-	# weapon chips under the tools
-	weapon_bar = HBoxContainer.new()
-	weapon_bar.position = Vector2(16, 74)
-	weapon_bar.add_theme_constant_override("separation", 6)
-	add_child(weapon_bar)
-	for id in WeaponData.ORDER:
-		var b := Button.new()
-		b.text = WeaponData.W[id].label
-		b.toggle_mode = true
-		b.name = id
-		_theme_button(b, 18)
-		b.pressed.connect(func(): GameInput.weapon_select = id)
-		weapon_bar.add_child(b)
+	_build_menu()
 	# health + ammo
 	health_bar = ProgressBar.new()
 	health_bar.max_value = 100
@@ -132,6 +104,86 @@ func _build() -> void:
 	add_child(info_label)
 	_build_browser()
 	_build_settings()
+	touch = TouchControls.new()
+	touch.player = player
+	add_child(touch)
+	move_child(touch, 1)
+	touch.visible = _touch_mode
+	touch.menu_pressed.connect(_toggle_menu)
+	# touch mode shows health + ammo on the controls themselves
+	health_bar.visible = not _touch_mode
+	ammo_label.visible = not _touch_mode
+	if not _touch_mode:
+		var mb := Button.new()
+		mb.text = "MENU  (M)"
+		_style_button(mb, 18)
+		mb.position = Vector2(16, 12)
+		mb.pressed.connect(_toggle_menu)
+		add_child(mb)
+
+var menu: PanelContainer
+
+func _style_button(b: Button, font_size := 22) -> void:
+	b.add_theme_font_size_override("font_size", font_size)
+	b.focus_mode = Control.FOCUS_NONE
+	b.custom_minimum_size = Vector2(0, 64)
+	for st in ["normal", "hover", "pressed", "disabled"]:
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color(1, 1, 1, 0.08) if st == "normal" else (Color(1.0, 0.72, 0.22, 0.35) if st == "pressed" else Color(1, 1, 1, 0.16))
+		sb.border_color = Color(1, 1, 1, 0.25)
+		sb.border_width_left = 3
+		sb.border_color = Color(1.0, 0.72, 0.22) if st == "pressed" else Color(1, 1, 1, 0.3)
+		sb.set_content_margin_all(14)
+		sb.content_margin_left = 22
+		sb.skew = Vector2(-0.12, 0)
+		b.add_theme_stylebox_override(st, sb)
+	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+
+func _build_menu() -> void:
+	menu = PanelContainer.new()
+	menu.anchor_left = 0.0
+	menu.anchor_right = 0.0
+	menu.anchor_top = 0.0
+	menu.anchor_bottom = 1.0
+	menu.offset_right = 460
+	var st := StyleBoxFlat.new()
+	st.bg_color = Color(0.03, 0.035, 0.05, 0.88)
+	st.set_content_margin_all(28)
+	st.border_width_right = 2
+	st.border_color = Color(1.0, 0.72, 0.22, 0.6)
+	menu.add_theme_stylebox_override("panel", st)
+	menu.visible = false
+	add_child(menu)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 10)
+	menu.add_child(v)
+	var t := Label.new()
+	t.text = "TESTING GROUND"
+	t.add_theme_font_size_override("font_size", 30)
+	t.add_theme_color_override("font_color", Color(1.0, 0.72, 0.22))
+	v.add_child(t)
+	var sub := Label.new()
+	sub.text = "build %d" % OTA.build
+	sub.add_theme_color_override("font_color", Color(1, 1, 1, 0.5))
+	v.add_child(sub)
+	for item in [["RESUME", _toggle_menu], ["ANIMATION BROWSER", _open_browser],
+			["SPAWN 3 ZOMBIES", func(): world.spawn_zombies(3); _toggle_menu()],
+			["NEXT CHARACTER", _cycle_character], ["SLOW MOTION", _toggle_slowmo],
+			["RAGDOLL ME", func(): _toggle_menu(); _ragdoll_me()], ["RESPAWN", func(): _toggle_menu(); player.respawn()],
+			["SETTINGS", func(): _toggle_menu(); _toggle_settings()]]:
+		var b := Button.new()
+		b.text = item[0]
+		_style_button(b, 22)
+		b.pressed.connect(item[1])
+		v.add_child(b)
+
+func _toggle_menu() -> void:
+	menu.visible = not menu.visible
+	if touch:
+		touch.release_all()
+		touch.visible = _touch_mode and not menu.visible and not browser.visible
+	if menu.visible:
+		_release_mouse()
 
 func _build_browser() -> void:
 	browser = PanelContainer.new()
@@ -183,7 +235,7 @@ func _build_browser() -> void:
 	for t in [["< Prev", -1], ["Next >", 1]]:
 		var b := Button.new()
 		b.text = t[0]
-		_theme_button(b)
+		_style_button(b)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var step: int = t[1]
 		b.pressed.connect(func(): _step_anim(step))
@@ -302,6 +354,7 @@ func _step_anim(d: int) -> void:
 	_play_selected(i)
 
 func _open_browser() -> void:
+	menu.visible = false
 	browser.visible = true
 	touch.visible = false
 	crosshair.visible = false
@@ -330,12 +383,13 @@ func _ragdoll_me() -> void:
 
 func _toggle_settings() -> void:
 	settings.visible = not settings.visible
+	if touch:
+		touch.release_all()
+		touch.visible = _touch_mode and not settings.visible
 	if settings.visible:
 		_release_mouse()
 
 func _on_weapon(id: String) -> void:
-	for b in weapon_bar.get_children():
-		(b as Button).button_pressed = b.name == id
 	var gun: bool = WeaponData.W[id].kind == "gun"
 	touch.set_button_visible("reload", gun)
 	touch.set_button_visible("heavy", not gun)
@@ -343,7 +397,7 @@ func _on_weapon(id: String) -> void:
 	if not gun and GameInput.aim:
 		GameInput.aim = false
 		touch.sync_toggles()
-	touch.buttons[0].label = "FIRE" if gun else "ATTACK"
+	touch.set_button_visible("fire_l", gun)
 	touch.queue_redraw()
 
 func _on_hit(kill: bool) -> void:
@@ -358,7 +412,10 @@ func _release_mouse() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if _touch_mode:
 		return
-	if browser.visible or settings.visible:
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_M:
+		_toggle_menu()
+		return
+	if browser.visible or settings.visible or menu.visible:
 		return
 	if event is InputEventMouseButton and event.pressed and not _mouse_captured:
 		_mouse_captured = true

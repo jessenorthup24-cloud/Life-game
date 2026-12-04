@@ -14,29 +14,29 @@ const W := {
 		],
 	},
 	"pistol": {
-		"kind": "gun", "stance": "pistol", "label": "Revolver", "scale": 0.62, "mesh": "pistol_001",
+		"kind": "gun", "stance": "pistol", "label": "Revolver", "scale": 0.55, "mesh": "pistol_001",
 		"aim_anim": "pistol/pistol_idle", "grip": Vector3(0.02, -0.07, 0.0), "muzzle": Vector3(0.5, 0.05, 0.0),
 		"damage": 45, "rpm": 240, "auto": false, "mag": 6, "reload": 1.8, "spread": 0.6, "pellets": 1,
 		"recoil": 3.6, "kick": 0.09, "force": 9.0, "range": 120.0, "zoom": 1.2,
 		"sound": {"pitch": 1.0, "body": 0.7, "length": 0.45},
 	},
 	"rifle": {
-		"kind": "gun", "stance": "rifle", "label": "Assault Rifle", "scale": 0.55, "mesh": "rifle_001",
-		"aim_anim": "rifle_8_way/idle_aiming", "grip": Vector3(0.1, -0.06, 0.0), "muzzle": Vector3(1.18, 0.11, 0.0),
+		"kind": "gun", "stance": "rifle", "label": "Assault Rifle", "scale": 0.5, "mesh": "rifle_001",
+		"aim_anim": "rifle_8_way/idle_aiming", "grip": Vector3(0.05, 0.03, 0.0), "fore": Vector3(0.66, 0.06, 0.0), "muzzle": Vector3(1.18, 0.11, 0.0),
 		"damage": 30, "rpm": 640, "auto": true, "mag": 30, "reload": 2.2, "spread": 0.9, "pellets": 1,
 		"recoil": 1.5, "kick": 0.05, "force": 6.0, "range": 200.0, "zoom": 1.35,
 		"sound": {"pitch": 1.25, "body": 0.55, "length": 0.32},
 	},
 	"shotgun": {
 		"kind": "gun", "stance": "rifle", "label": "Pump Shotgun", "scale": 0.58, "mesh": "shotgun_001",
-		"aim_anim": "rifle_8_way/idle_aiming", "grip": Vector3(0.12, -0.06, 0.0), "muzzle": Vector3(1.27, 0.12, 0.0),
+		"aim_anim": "rifle_8_way/idle_aiming", "grip": Vector3(0.08, 0.04, 0.0), "fore": Vector3(0.62, 0.05, 0.0), "muzzle": Vector3(1.27, 0.12, 0.0),
 		"damage": 16, "rpm": 70, "auto": false, "mag": 6, "reload": 2.8, "spread": 4.5, "pellets": 9,
 		"recoil": 7.0, "kick": 0.16, "force": 5.0, "range": 60.0, "zoom": 1.2,
 		"sound": {"pitch": 0.7, "body": 1.0, "length": 0.7},
 	},
 	"sniper": {
 		"kind": "gun", "stance": "rifle", "label": "Sniper Rifle", "scale": 0.64, "mesh": "sniper_rifle_001",
-		"aim_anim": "rifle_8_way/idle_aiming", "grip": Vector3(0.1, -0.05, 0.0), "muzzle": Vector3(1.27, 0.06, 0.0),
+		"aim_anim": "rifle_8_way/idle_aiming", "grip": Vector3(0.06, 0.05, 0.0), "fore": Vector3(0.5, 0.06, 0.0), "muzzle": Vector3(1.27, 0.06, 0.0),
 		"damage": 160, "rpm": 45, "auto": false, "mag": 5, "reload": 3.0, "spread": 0.05, "pellets": 1,
 		"recoil": 9.0, "kick": 0.18, "force": 28.0, "range": 400.0, "zoom": 3.5,
 		"sound": {"pitch": 0.85, "body": 1.0, "length": 0.9},
@@ -138,8 +138,8 @@ static func _crowbar() -> Node3D:
 	for s in segs:
 		var mi := MeshInstance3D.new()
 		var c := CylinderMesh.new()
-		c.top_radius = 0.013
-		c.bottom_radius = 0.013
+		c.top_radius = 0.016
+		c.bottom_radius = 0.016
 		c.height = s[2]
 		c.radial_segments = 8
 		mi.mesh = c

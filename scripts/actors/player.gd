@@ -276,7 +276,11 @@ func _update_animation(delta: float, combat: bool) -> void:
 	p.hips_drop = _drop
 	var aim_w := 1.0 if (combat and weapons.is_gun()) else 0.0
 	p.aim_weight = lerpf(p.aim_weight, aim_w, 1.0 - exp(-delta * 10.0))
-	p.aim_pitch = -rig.pitch - 0.05
+	# bend the spine toward the point under the crosshair (not the camera angle)
+	var aim_point := rig.cam.global_position + rig.forward() * 30.0
+	var chest := global_position + Vector3(0, 1.4, 0)
+	var to_aim := aim_point - chest
+	p.aim_pitch = atan2(to_aim.y, Vector2(to_aim.x, to_aim.z).length())
 	p.recoil = lerpf(p.recoil, 0.0, 1.0 - exp(-delta * 14.0))
 	p.flinch = p.flinch.lerp(Vector3.ZERO, 1.0 - exp(-delta * 8.0))
 	# camera state

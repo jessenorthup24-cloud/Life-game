@@ -497,4 +497,4 @@ func _weapon_table(o: Vector3) -> void:
 		if WeaponData.W[id].kind == "melee":
 			w.rotation = Vector3(PI / 2, 0, PI / 2)
 		i += 1
-	label(o + Vector3(0, 1.8, 0), "WEAPONS (switch on the HUD)", 40)
+	label(o + Vector3(0, 1.8, 0), "WEAPONS", 40)

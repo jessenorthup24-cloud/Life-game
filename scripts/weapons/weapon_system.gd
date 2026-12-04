@@ -99,7 +99,7 @@ func reattach() -> void:
 	_weapon_node = WeaponData.make_mesh(current)
 	var loc: Transform3D
 	if d.kind == "gun":
-		loc = WeaponMount.gun_local(player.body.skeleton, d.aim_anim)
+		loc = WeaponMount.gun_local(player.body.skeleton, d.aim_anim, current)
 		_muzzle = Node3D.new()
 		_muzzle.position = WeaponData.muzzle_local(current)
 		_weapon_node.add_child(_muzzle)
