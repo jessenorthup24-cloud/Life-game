@@ -96,8 +96,13 @@ func _btn_at(p: Vector2) -> String:
 			return id
 	return ""
 
+## Vibration needs the VIBRATE permission in the APK (calling it without
+## the permission crashes on Android). APKs from build 3 on declare it;
+## older installs just skip haptics.
+const HAPTICS_MIN_APK := 3
+
 func _haptic(ms := 12) -> void:
-	if OS.has_feature("mobile"):
+	if OS.has_feature("mobile") and OTA.apk_build >= HAPTICS_MIN_APK:
 		Input.vibrate_handheld(ms, 0.4)
 
 # ------------------------------------------------------------------ input
